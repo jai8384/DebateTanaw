@@ -917,6 +917,29 @@ export default function App() {
             </button>
           </form>
 
+          {/* DEMO ACCOUNTS */}
+          <div className="demo-accounts">
+            <h3>DEMO ACCOUNTS</h3>
+
+            <div className="demo-account">
+              <div className="demo-account-heading">
+                <strong>Admin / Tab Director</strong>
+                <span>ADMIN</span>
+              </div>
+              <p>Username: <strong>admin</strong></p>
+              <p>Password: <strong>admin123</strong></p>
+            </div>
+
+            <div className="demo-account">
+              <div className="demo-account-heading">
+                <strong>Adjudicator</strong>
+                <span>JUDGE</span>
+              </div>
+              <p>Username: <strong>adjudicator</strong></p>
+              <p>Password: <strong>judge123</strong></p>
+            </div>
+          </div>
+
           <p className="login-footer">DebateTanaw · Tournament Management</p>
         </section>
       </main>
