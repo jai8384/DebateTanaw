@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/_auth.php';
 
@@ -14,16 +15,29 @@ if ($username === '' || $password === '') {
     json_out(['error' => 'Username and password are required'], 422);
 }
 
-$stmt = db()->prepare("SELECT * FROM users WHERE username = ?");
+$stmt = db()->prepare("
+    SELECT id, full_name, username, password, role, account_status
+    FROM users
+    WHERE username = ?
+    LIMIT 1
+");
+
 $stmt->execute([$username]);
 $user = $stmt->fetch();
 
-if (!$user || !password_verify($password, $user['password'])) {
+if (
+    !$user ||
+    $user['account_status'] !== 'active' ||
+    !password_verify($password, $user['password'])
+) {
     json_out(['error' => 'Invalid username or password'], 401);
 }
 
+session_regenerate_id(true);
+
 $_SESSION['user'] = [
-    'id' => (int)$user['id'],
+    'id' => (int) $user['id'],
+    'full_name' => $user['full_name'],
     'username' => $user['username'],
     'role' => $user['role']
 ];
