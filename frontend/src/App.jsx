@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { api } from './api.js'
 import './App.css'
@@ -6,10 +5,17 @@ import './App.css'
 const isStaging = window.location.hostname.includes('-dev.')
 const departments = ['BSIT', 'BSBA', 'EDUC', 'BSHM']
 
+function roleLabel(role) {
+  if (role === 'tab_director') return 'Tab Director'
+  if (role === 'adjudicator') return 'Adjudicator'
+  return role
+}
+
 export default function App() {
   const [user, setUser] = useState(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   const [teams, setTeams] = useState([])
   const [speakers, setSpeakers] = useState([])
@@ -61,6 +67,12 @@ export default function App() {
   }
 
   // LOGIN AND LOGOUT
+
+  function fillDemo(demoUser, demoPass) {
+    setUsername(demoUser)
+    setPassword(demoPass)
+    setError('')
+  }
 
   async function login(e) {
     e.preventDefault()
@@ -874,73 +886,126 @@ export default function App() {
 
   if (!user) {
     return (
-      <main className="login-page">
-        {isStaging && <div className="staging">STAGING: Development version</div>}
+      <main className="auth-page">
+        {isStaging && <div className="auth-staging">STAGING: Development version</div>}
 
-        <section className="login-card">
-          <div className="login-brand">
-            <div className="brand-mark">DT</div>
-            <p className="eyebrow">DEBATE TOURNAMENT SYSTEM</p>
-            <h1>DebateTanaw</h1>
-            <p className="page-subtitle">Debate Tournament Pairing System</p>
+        {/* LEFT: BRAND PANEL */}
+        <section className="auth-hero" aria-hidden="false">
+          <span className="swoosh swoosh-a" aria-hidden="true" />
+          <span className="swoosh swoosh-b" aria-hidden="true" />
+          <span className="swoosh swoosh-c" aria-hidden="true" />
+          <span className="spark spark-a" aria-hidden="true" />
+          <span className="spark spark-b" aria-hidden="true" />
+          <span className="spark spark-c" aria-hidden="true" />
+
+          <div className="auth-logo">
+            <LogoMark />
+            <span className="auth-logo-text">Debate<em>Tanaw</em></span>
           </div>
 
-          <form onSubmit={login} className="login-form">
-            <h2>Welcome back</h2>
-            <p>Sign in to access your dashboard.</p>
+          <svg className="quote-mark quote-open" viewBox="0 0 64 48" aria-hidden="true">
+            <path d="M0 48V28C0 10 10 1 28 0v10c-9 1-13 6-13 13h13v25H0Zm36 0V28C36 10 46 1 64 0v10c-9 1-13 6-13 13h13v25H36Z" />
+          </svg>
 
-            <label>
-              Username
+          <div className="auth-hero-copy">
+            <p className="auth-eyebrow"><span /> DEBATE TOURNAMENT SYSTEM</p>
+            <h1>
+              Every round.
+              <em>Every voice.</em>
+            </h1>
+            <p className="auth-tagline">Manage your debate tournament in one place.</p>
+          </div>
+
+          <svg className="quote-mark quote-close" viewBox="0 0 64 48" aria-hidden="true">
+            <path d="M64 0v20c0 18-10 27-28 28V38c9-1 13-6 13-13H36V0h28ZM28 0v20C28 38 18 47 0 48V38c9-1 13-6 13-13H0V0h28Z" />
+          </svg>
+
+          <Podium />
+        </section>
+
+        {/* RIGHT: SIGN IN CARD */}
+        <section className="auth-panel">
+          <div className="auth-card">
+            <p className="auth-welcome">WELCOME BACK</p>
+            <h2>Sign in to <em>DebateTanaw</em></h2>
+            <p className="auth-sub">Access your tournament workspace.</p>
+
+            <form onSubmit={login} className="auth-form">
+              <label htmlFor="username">
+                <UserIcon /> Username
+              </label>
               <input
+                id="username"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 placeholder="Enter your username"
+                autoComplete="username"
                 required
               />
-            </label>
 
-            <label>
-              Password
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                required
-              />
-            </label>
-
-            {error && <p className="error-message">{error}</p>}
-
-            <button className="primary-button login-button" disabled={loading}>
-              {loading ? 'Logging in...' : 'Sign In'}
-            </button>
-          </form>
-
-          {/* DEMO ACCOUNTS */}
-          <div className="demo-accounts">
-            <h3>DEMO ACCOUNTS</h3>
-
-            <div className="demo-account">
-              <div className="demo-account-heading">
-                <strong>Admin / Tab Director</strong>
-                <span>ADMIN</span>
+              <label htmlFor="password">
+                <LockIcon /> Password
+              </label>
+              <div className="auth-password">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-eye"
+                  onClick={() => setShowPassword(v => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <EyeIcon off={showPassword} />
+                </button>
               </div>
-              <p>Username: <strong>admin</strong></p>
-              <p>Password: <strong>admin123</strong></p>
-            </div>
 
-            <div className="demo-account">
-              <div className="demo-account-heading">
-                <strong>Adjudicator</strong>
-                <span>JUDGE</span>
-              </div>
-              <p>Username: <strong>adjudicator</strong></p>
-              <p>Password: <strong>judge123</strong></p>
+              {error && <p className="auth-error">{error}</p>}
+
+              <button className="auth-submit" disabled={loading}>
+                <span>{loading ? 'Signing in...' : 'Sign In'}</span>
+                {!loading && (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                )}
+              </button>
+            </form>
+
+            <div className="auth-divider"><span>DEMO ACCOUNTS</span></div>
+
+            <div className="auth-demos">
+              <button
+                type="button"
+                className="auth-demo"
+                onClick={() => fillDemo('admin', 'admin123')}
+              >
+                <CrownIcon />
+                <span>
+                  <strong>Tab Director</strong>
+                  <small>Admin Account</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="auth-demo"
+                onClick={() => fillDemo('adjudicator', 'judge123')}
+              >
+                <GroupIcon />
+                <span>
+                  <strong>Adjudicator</strong>
+                  <small>Judge Account</small>
+                </span>
+              </button>
             </div>
           </div>
-
-          <p className="login-footer">DebateTanaw · Tournament Management</p>
         </section>
       </main>
     )
@@ -952,9 +1017,9 @@ export default function App() {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <div className="brand-mark">DT</div>
+          <LogoMark />
           <div>
-            <h2>DebateTanaw</h2>
+            <h2>Debate<em>Tanaw</em></h2>
             <span>Management System</span>
           </div>
         </div>
@@ -966,7 +1031,7 @@ export default function App() {
             className={activePage === 'dashboard' ? 'nav-item active' : 'nav-item'}
             onClick={() => navigate('dashboard')}
           >
-            <span className="nav-icon">▦</span>
+            <span className="nav-icon"><NavIcon name="grid" /></span>
             Dashboard
           </button>
 
@@ -975,7 +1040,7 @@ export default function App() {
               className={activePage === 'teams' ? 'nav-item active' : 'nav-item'}
               onClick={() => navigate('teams')}
             >
-              <span className="nav-icon">♧</span>
+              <span className="nav-icon"><NavIcon name="teams" /></span>
               Team Management
             </button>
           )}
@@ -984,7 +1049,7 @@ export default function App() {
             className={activePage === 'speakers' ? 'nav-item active' : 'nav-item'}
             onClick={() => navigate('speakers')}
           >
-            <span className="nav-icon">♙</span>
+            <span className="nav-icon"><NavIcon name="speaker" /></span>
             Speaker Management
           </button>
 
@@ -993,7 +1058,7 @@ export default function App() {
               className={activePage === 'rounds' ? 'nav-item active' : 'nav-item'}
               onClick={() => navigate('rounds')}
             >
-              <span className="nav-icon">◷</span>
+              <span className="nav-icon"><NavIcon name="rounds" /></span>
               Rounds Management
             </button>
           )}
@@ -1006,7 +1071,7 @@ export default function App() {
             </div>
             <div className="profile-info">
               <strong>{user.username}</strong>
-              <span>{user.role}</span>
+              <span>{roleLabel(user.role)}</span>
             </div>
           </div>
 
@@ -1015,7 +1080,7 @@ export default function App() {
             onClick={logout}
             disabled={loading}
           >
-            ↪ {loading ? 'Logging out...' : 'Logout'}
+            <LogoutIcon /> {loading ? 'Logging out...' : 'Logout'}
           </button>
         </div>
       </aside>
@@ -1027,6 +1092,7 @@ export default function App() {
             <strong>Management Portal</strong>
           </div>
           <div className="topbar-user">
+            <span className="role-pill">{roleLabel(user.role)}</span>
             <span className="online-dot"></span>
             {user.username}
           </div>
@@ -1053,5 +1119,157 @@ export default function App() {
         </div>
       </main>
     </div>
+  )
+}
+
+// LOGIN PAGE ICONS AND ARTWORK
+
+function LogoMark() {
+  return (
+    <svg className="auth-logo-mark" viewBox="0 0 64 60" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffa43a" />
+          <stop offset="1" stopColor="#e8590c" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M10 4h44a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H34L18 57V44h-8a7 7 0 0 1-7-7V11a7 7 0 0 1 7-7Z"
+        fill="none" stroke="url(#lg)" strokeWidth="4" strokeLinejoin="round"
+      />
+      <path d="M32 12 17 19v3h30v-3L32 12Z" fill="#fff" />
+      <rect x="19" y="25" width="4.5" height="12" rx="1" fill="#fff" />
+      <rect x="29.75" y="25" width="4.5" height="12" rx="1" fill="#fff" />
+      <rect x="40.5" y="25" width="4.5" height="12" rx="1" fill="#fff" />
+      <rect x="15" y="38" width="34" height="3" rx="1.5" fill="#fff" />
+    </svg>
+  )
+}
+
+const iconProps = {
+  viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none',
+  stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round',
+  strokeLinejoin: 'round', 'aria-hidden': true
+}
+
+function UserIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
+}
+
+function EyeIcon({ off }) {
+  return (
+    <svg {...iconProps} width={22} height={22}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M4 4l16 16" />}
+    </svg>
+  )
+}
+
+function CrownIcon() {
+  return (
+    <svg className="demo-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      <path d="M4 11l6 5 6-9 6 9 6-5-2.5 13h-19L4 11Z" fill="#f08a24" />
+      <rect x="7" y="25.5" width="18" height="2.5" rx="1.2" fill="#d9690c" />
+    </svg>
+  )
+}
+
+function GroupIcon() {
+  return (
+    <svg className="demo-icon" viewBox="0 0 36 32" width="34" height="30" aria-hidden="true">
+      <circle cx="18" cy="9" r="5" fill="#f08a24" />
+      <circle cx="7" cy="12" r="3.6" fill="#f5a04a" />
+      <circle cx="29" cy="12" r="3.6" fill="#f5a04a" />
+      <path d="M8 27c0-5.5 4.5-9 10-9s10 3.500 10 9v1H8v-1Z" fill="#f08a24" />
+      <path d="M0 26c0-3.800 3-6.500 7-6.500 1.300 0 2.500.3 3.500.9C8.600 22.400 7.500 24.600 7.400 27H0v-1Zm36 0c0-3.800-3-6.500-7-6.500-1.300 0-2.500.3-3.500.9 1.900 2 3 4.200 3.100 6.600H36v-1Z" fill="#f5a04a" />
+    </svg>
+  )
+}
+
+function Podium() {
+  // one laurel branch: pairs of pointed leaves along a curved stem
+  const leaves = []
+  for (let i = 0; i < 9; i++) {
+    const y = -i * 27
+    const x = -Math.sin(i * 0.32) * 26
+    const lean = 8 + i * 4.5
+    leaves.push(
+      <path key={`l${i}`} d="M0 0C9-9 9-26 0-40C-9-26-9-9 0 0Z"
+        transform={`translate(${x} ${y}) rotate(${lean - 38})`} />,
+      <path key={`r${i}`} d="M0 0C9-9 9-26 0-40C-9-26-9-9 0 0Z"
+        transform={`translate(${x} ${y}) rotate(${lean + 34})`} />
+    )
+  }
+  return (
+    <svg className="auth-podium" viewBox="0 0 640 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="pd-top" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#f08a24" />
+          <stop offset="1" stopColor="#7a431f" />
+        </linearGradient>
+        <linearGradient id="pd-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#202f66" />
+          <stop offset="1" stopColor="#0b1130" />
+        </linearGradient>
+      </defs>
+
+      <g fill="#8a86b3" opacity=".38" transform="translate(95 400)">{leaves}</g>
+      <g fill="#8a86b3" opacity=".38" transform="translate(545 400) scale(-1 1)">{leaves}</g>
+
+      <g fill="none" stroke="#18204d" strokeWidth="8" strokeLinecap="round">
+        <path d="M236 178C220 128 238 92 292 76" />
+        <path d="M400 178C410 136 396 106 356 92" />
+      </g>
+      <g fill="#10173b" stroke="#303d78" strokeWidth="2">
+        <rect x="282" y="58" width="48" height="20" rx="10" transform="rotate(-20 306 68)" />
+        <rect x="342" y="72" width="40" height="18" rx="9" transform="rotate(26 362 81)" />
+      </g>
+
+      <path d="M196 190h248l28 26H168l28-26Z" fill="url(#pd-top)" />
+      <path d="M168 216h304v14H168z" fill="#f08a24" opacity=".85" />
+      <path d="M184 230h272l-20 170H204L184 230Z" fill="url(#pd-body)" />
+      <path d="M308 230h24v170h-24z" fill="#0a0f2b" opacity=".55" />
+      <path d="M184 230h272" stroke="#f08a24" strokeWidth="2" opacity=".6" />
+    </svg>
+  )
+}
+
+function NavIcon({ name }) {
+  const p = { viewBox: '0 0 24 24', width: 19, height: 19, fill: 'none', stroke: 'currentColor',
+    strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+  if (name === 'grid') return (
+    <svg {...p}><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" /></svg>
+  )
+  if (name === 'teams') return (
+    <svg {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.500-6s6.500 2.400 6.500 6" /><circle cx="17.500" cy="9" r="2.600" /><path d="M17.500 14.200c2.500.2 4 2 4 4.800" /></svg>
+  )
+  if (name === 'speaker') return (
+    <svg {...p}><rect x="9" y="2.500" width="6" height="11" rx="3" /><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7" /></svg>
+  )
+  return (
+    <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.500 2" /></svg>
+  )
+}
+
+function LogoutIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9" />
+    </svg>
   )
 }
