@@ -1,11 +1,19 @@
-
 <?php
-header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/db.php';
 
-http_response_code(200);
+try {
+    db()->query('SELECT 1');
 
-echo json_encode([
-    'api' => 'ok',
-    'php' => PHP_VERSION,
-    'time' => date('c')
-]);
+    echo json_encode([
+        'api' => 'ok',
+        'db' => 'ok'
+    ]);
+} catch (Throwable $e) {
+    http_response_code(500);
+
+    echo json_encode([
+        'api' => 'ok',
+        'db' => 'error',
+        'message' => $e->getMessage()
+    ]);
+}
