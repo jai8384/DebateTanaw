@@ -1,6 +1,6 @@
+
 <?php
 declare(strict_types=1);
-
 
 function load_config(): array {
     $host = getenv('DB_HOST');
@@ -11,9 +11,11 @@ function load_config(): array {
     if ($host && $name && $user !== false) {
         return [
             'db_host' => $host,
+            'db_port' => getenv('DB_PORT') ?: '4000',
             'db_name' => $name,
             'db_user' => $user,
             'db_pass' => $pass ?: '',
+            'db_ssl' => getenv('DB_SSL') === 'true',
         ];
     }
 
@@ -23,18 +25,43 @@ function load_config(): array {
         return require $local;
     }
 
-    json_out(['error' => 'No database config'], 500);
+    throw new RuntimeException('No database config');
 }
 
 function db(): PDO {
     static $pdo = null;
-    if ($pdo) return $pdo;
+
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
     $c = load_config();
+
+    $dsn = "mysql:host={$c['db_host']};"
+         . "port={$c['db_port']};"
+         . "dbname={$c['db_name']};"
+         . "charset=utf8mb4";
+
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ];
+
+    if (!empty($c['db_ssl'])) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] =
+            '/etc/ssl/certs/ca-certificates.crt';
+
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
+
     $pdo = new PDO(
-        "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4",
-        $c['db_user'], $c['db_pass'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        $dsn,
+        $c['db_user'],
+        $c['db_pass'],
+        $options
     );
+
     return $pdo;
 }
 
@@ -46,11 +73,19 @@ function json_out($data, int $status = 200): void {
 }
 
 function json_in(): array {
-    $data = json_decode(file_get_contents('php://input') ?: '', true);
+    $data = json_decode(
+        file_get_contents('php://input') ?: '',
+        true
+    );
+
     return is_array($data) ? $data : [];
 }
 
 set_exception_handler(function (Throwable $e) {
-    error_log($e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    error_log(
+        $e->getMessage() . ' in ' .
+        $e->getFile() . ':' . $e->getLine()
+    );
+
     json_out(['error' => 'Server error'], 500);
 });
