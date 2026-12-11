@@ -8,13 +8,17 @@ function load_config(): array {
     $pass = getenv('DB_PASS');
 
     if ($host && $name && $user !== false) {
+        $ssl = getenv('DB_SSL');
+
         return [
             'db_host' => $host,
             'db_port' => getenv('DB_PORT') ?: '4000',
             'db_name' => $name,
             'db_user' => $user,
             'db_pass' => $pass ?: '',
-            'db_ssl' => getenv('DB_SSL') === 'true',
+            'db_ssl' => $ssl === false
+                ? true
+                : filter_var($ssl, FILTER_VALIDATE_BOOLEAN),
         ];
     }
 
@@ -48,9 +52,13 @@ function db(): PDO {
     ];
 
     if (!empty($c['db_ssl'])) {
-        $options[PDO::MYSQL_ATTR_SSL_CA] =
-            '/etc/ssl/certs/ca-certificates.crt';
+        $caPath = '/etc/ssl/certs/ca-certificates.crt';
 
+        if (!is_readable($caPath)) {
+            throw new RuntimeException('SSL CA certificate not found');
+        }
+
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
         $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
 
