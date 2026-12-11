@@ -1,20 +1,28 @@
 <?php
 declare(strict_types=1);
 
-function load_config(): array {
-    $server = __DIR__ . '/../../config.php';
-    if (is_file($server)) return require $server;
-    $local = __DIR__ . '/config.local.php';
-    if (is_file($local)) return require $local;
 
-    if (getenv('DB_HOST')) {
+function load_config(): array {
+    $host = getenv('DB_HOST');
+    $name = getenv('DB_NAME');
+    $user = getenv('DB_USER');
+    $pass = getenv('DB_PASS');
+
+    if ($host && $name && $user !== false) {
         return [
-            'db_host' => getenv('DB_HOST'),
-            'db_name' => getenv('DB_NAME'),
-            'db_user' => getenv('DB_USER'),
-            'db_pass' => getenv('DB_PASS') ?: '',
+            'db_host' => $host,
+            'db_name' => $name,
+            'db_user' => $user,
+            'db_pass' => $pass ?: '',
         ];
     }
+
+    $local = __DIR__ . '/config.local.php';
+
+    if (is_file($local)) {
+        return require $local;
+    }
+
     json_out(['error' => 'No database config'], 500);
 }
 
