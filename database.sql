@@ -85,6 +85,7 @@ CREATE TABLE ballots (
     match_id INT NOT NULL UNIQUE,
     adjudicator_id INT NOT NULL,
     winner_team_id INT NOT NULL,
+    reason TEXT NOT NULL,
     submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (match_id) REFERENCES matches(id),
